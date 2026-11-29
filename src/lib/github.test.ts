@@ -12,18 +12,6 @@ describe("GitHubClient", () => {
     vi.restoreAllMocks();
   });
 
-  describe("fetchRecipeIndex", () => {
-    it("fetches and returns the recipe index JSON", async () => {
-      const mockIndex = [{ title: "Test", slug: "test" }];
-      vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-        new Response(JSON.stringify(mockIndex), { status: 200 })
-      );
-
-      const index = await client.fetchRecipeIndex();
-      expect(index).toEqual(mockIndex);
-    });
-  });
-
   describe("fetchRecipeFile", () => {
     it("fetches a recipe markdown file by slug", async () => {
       const content = btoa("---\ntitle: Test\n---\nBody");

@@ -29,9 +29,6 @@ jobs:
       - run: npm run lint
       - run: npx vitest run
       - run: npm run build
-        env:
-          VITE_GITHUB_OWNER: mcakes
-          VITE_GITHUB_REPO: cookbook
 
       - uses: actions/upload-pages-artifact@v3
         with:

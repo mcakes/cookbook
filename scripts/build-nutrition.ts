@@ -119,28 +119,17 @@ function main() {
     if (p) projected.push(p);
   }
 
-  // Build alias index
-  const index: Record<string, string> = {};
-  for (const food of projected) {
-    for (const alias of food.aliases) {
-      // First-write wins: stable ordering means foundation foods take priority
-      if (!(alias in index)) index[alias] = food.id;
-    }
-  }
-
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
-  // Hash the foods JSON; index references the hash
+  // Hash the foods JSON so the filename changes whenever the data does
   const foodsBuf = Buffer.from(JSON.stringify(projected));
   const hash = crypto.createHash("sha256").update(foodsBuf).digest("hex").slice(0, 8);
 
   const foodsPath = path.join(OUT_DIR, `foods.${hash}.json`);
-  const indexPath = path.join(OUT_DIR, `foods.index.${hash}.json`);
   const manifestPath = path.join(OUT_DIR, "manifest.json");
 
   fs.writeFileSync(foodsPath, foodsBuf);
-  fs.writeFileSync(indexPath, JSON.stringify(index));
-  fs.writeFileSync(manifestPath, JSON.stringify({ hash, foodsPath: `foods.${hash}.json`, indexPath: `foods.index.${hash}.json` }));
+  fs.writeFileSync(manifestPath, JSON.stringify({ hash, foodsPath: `foods.${hash}.json` }));
 
   // Clean older artefacts (only files matching this script's own naming scheme)
   const ARTEFACT_RE = /^foods(\.index)?\.[0-9a-f]{8}\.json$/;

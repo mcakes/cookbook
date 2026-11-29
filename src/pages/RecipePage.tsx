@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useLocation, Link } from "react-router-dom";
 import { useRecipe } from "../hooks/useRecipe";
 import { useAuth } from "../hooks/useAuth";
 import StarRating from "../components/StarRating";
@@ -18,6 +18,7 @@ import { computeRecipeNutrition } from "../lib/nutrition";
 export default function RecipePage() {
   const { slug } = useParams<{ slug: string }>();
   const { recipe, loading, error } = useRecipe(slug);
+  const justSaved = (useLocation().state as { justSaved?: boolean } | null)?.justSaved === true;
   const { token, authenticated } = useAuth();
   const { foods, mappings, mappingsSha, loading: nutLoading, error: nutError, setMappings } = useNutritionData();
   const [editKey, setEditKey] = useState<string | null>(null);
@@ -81,6 +82,11 @@ export default function RecipePage() {
   return (
     <ServingsProvider baseServings={recipe.servings}>
     <article className="max-w-5xl mx-auto">
+      {justSaved && (
+        <p role="status" className="text-sm text-muted italic mb-6">
+          Saved. It can take a minute or two to show up in the recipe list and search.
+        </p>
+      )}
       {recipe.image && (
         <div className="aspect-video md:aspect-[21/8] rounded-md overflow-hidden mb-8">
           <img

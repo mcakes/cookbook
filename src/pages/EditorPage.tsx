@@ -4,13 +4,14 @@ import MDEditor from "@uiw/react-md-editor";
 import { useAuth } from "../hooks/useAuth";
 import { useEditableRecipe } from "../hooks/useEditableRecipe";
 import { rememberSavedRecipe } from "../lib/recipe-store";
+import { downscaleImage } from "../lib/image-resize";
 import { github } from "../lib/github-instance";
 import { serializeRecipe } from "../lib/markdown";
 import type { Recipe, CookLogEntry } from "../types/recipe";
 import RecipeForm from "../components/RecipeForm";
 import IngredientsEditor from "../components/IngredientsEditor";
 
-function readFileAsBase64(file: File): Promise<string> {
+function readFileAsBase64(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve((reader.result as string).split(",")[1]);
@@ -74,8 +75,9 @@ export default function EditorPage() {
     setUploading(true);
     setSaveError(null);
     try {
-      const base64 = await readFileAsBase64(file);
-      const filename = `${slug ?? slugify(title)}.${file.name.split(".").pop()}`;
+      const { blob, extension } = await downscaleImage(file);
+      const base64 = await readFileAsBase64(blob);
+      const filename = `${slug ?? slugify(title)}.${extension}`;
       await github.uploadImage(filename, base64, token);
       setImage(filename);
     } catch (err) {
@@ -130,7 +132,7 @@ export default function EditorPage() {
       );
       setCurrentSha(newSha);
       rememberSavedRecipe(recipe);
-      navigate(`/recipe/${recipeSlug}`);
+      navigate(`/recipe/${recipeSlug}`, { state: { justSaved: true } });
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : "Save failed");
     } finally {

@@ -1,92 +1,72 @@
-# React + TypeScript + Vite
+# Cookbook
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A personal cookbook: recipes are markdown files in `recipes/`, published as a static site on GitHub Pages at https://mcakes.github.io/cookbook/.
 
-Currently, two official plugins are available:
+The site has recipe pages with serving scaling and nutrition estimates, search, and a meal planner with a shopping list. Every push to `main` runs lint and tests, then rebuilds and deploys (about a minute).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Adding and editing recipes
 
-## React Compiler
+There are three ways; all end up as a commit to `recipes/<slug>.md`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**On the site.** Click the 🔑 in the footer and paste a GitHub token, then use "+ New Recipe" or the "Edit" button on a recipe. Saving commits straight to this repo. The token is kept in the browser's local storage.
 
-## Expanding the ESLint configuration
+To create the token, open [this prefilled form](https://github.com/settings/personal-access-tokens/new?name=cookbook&expires_in=365&contents=write), choose "Only select repositories" and pick this repo, and check that Contents is set to "Read and write". When it expires, editing fails with a "token rejected" message: log out in the footer and paste a new one.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+**By hand.** Add a markdown file to `recipes/` and push. The filename must match the `slug`:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+```markdown
+---
+title: Tomato Soup
+slug: tomato-soup
+tags: [soup, vegetarian]
+rating: 4            # optional, 1-5
+servings: 4
+prep_time: 10        # minutes
+cook_time: 30
+image: tomato-soup.jpg   # optional: a file in images/, or a full URL
+ingredients:
+  - 800 g ripe tomatoes
+  - 2-3 garlic cloves
+cook_log:
+  - date: 2026-08-09
+    notes: Needed more salt
+created: 2026-08-09
+updated: 2026-08-09
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Method
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+1. ...
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Link to another recipe with its filename, e.g. `[Ajo Blanco](ajo-blanco.md)`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-## Importing recipes from URLs
-
-Use the Python script in `scripts/` to scrape a recipe from a popular recipe website (AllRecipes, BBC Good Food, NYT Cooking, etc.) and save it as a markdown file in `recipes/`.
-
-One-time setup (requires [`uv`](https://github.com/astral-sh/uv)):
+**From a URL.** Import from a recipe site (requires [`uv`](https://github.com/astral-sh/uv)):
 
 ```bash
-uv venv
-uv pip install -r scripts/requirements.txt
+uv run scripts/import_recipe.py <url>
 ```
 
-Then for each recipe:
+This writes `recipes/<slug>.md` with `rating`, `tags` and `cook_log` left blank. If the site blocks the download, save the page from your browser and pass `--html <file>`.
+
+## Ingredient lines
+
+Ingredients are parsed for scaling, the shopping list and nutrition, so start each line with the quantity: `200g pasta`, `1/2 cup (120 ml) milk`, `2-3 large carrots`, `1 (14 oz / 400 g) can tomatoes`. A test checks that every line in `recipes/` parses, and a failure blocks the deploy.
+
+## Development
 
 ```bash
-.venv/bin/python scripts/import_recipe.py <url>
+npm install
+npm run dev      # http://localhost:5173/cookbook/
+npm test         # vitest
+npm run lint
+uv run pytest scripts   # import script tests
 ```
 
-The script writes a new file at `recipes/<slug>.md`. Personal fields (`rating`, `tags`, `cook_log`) are left blank for you to fill in. The recipe index is rebuilt automatically the next time you run `npm run dev` or `npm run build`.
+`npm run dev` and `npm run build` first regenerate `public/recipe-index.json` and `public/recipes/*.json` from `recipes/`. The site reads those; only the editor talks to the GitHub API. The repo owner and name the editor commits to are set in `.env`.
+
+## Nutrition data
+
+Nutrition estimates come from USDA FoodData Central (Foundation Foods and SR Legacy). The trimmed dataset in `public/nutrition/` is committed, so nothing is needed to build the site. To regenerate it, download the JSON bundles from https://fdc.nal.usda.gov/fdc-datasets/, extract them as `scripts/.cache/foundation.json` and `scripts/.cache/sr-legacy.json`, and run `npm run build:nutrition`.
+
+Which food each ingredient maps to is stored in `public/data/nutrition-mappings.json`. When logged in, each ingredient on a recipe page gets a ✎, "set match" or "set weight" link to correct its match; that also commits to the repo.

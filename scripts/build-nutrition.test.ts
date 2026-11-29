@@ -53,7 +53,7 @@ describe("build-nutrition", () => {
     fs.rmSync(tmpOut, { recursive: true, force: true });
   });
 
-  it("emits foods, index, and manifest", () => {
+  it("emits foods and manifest", () => {
     execSync("npx tsx scripts/build-nutrition.ts", {
       env: { ...process.env, OUT_DIR_OVERRIDE: tmpOut },
       stdio: "pipe",

@@ -1,5 +1,3 @@
-import type { RecipeIndex } from "../types/recipe";
-
 const API_BASE = "https://api.github.com";
 
 /** Decode GitHub's base64 file content as UTF-8 (atob alone mangles multibyte chars). */
@@ -24,12 +22,6 @@ export class GitHubClient {
   constructor(owner: string, repo: string) {
     this.owner = owner;
     this.repo = repo;
-  }
-
-  async fetchRecipeIndex(): Promise<RecipeIndex> {
-    const res = await fetch(`/recipe-index.json`);
-    if (!res.ok) throw new Error(`Failed to fetch recipe index: ${res.status}`);
-    return res.json();
   }
 
   async fetchRecipeFile(
@@ -152,16 +144,6 @@ export class GitHubClient {
     // Imported recipes keep the source site's full image URL.
     if (/^https?:\/\//.test(filename)) return filename;
     return `https://raw.githubusercontent.com/${this.owner}/${this.repo}/main/images/${filename}`;
-  }
-
-  async fetchMappings(): Promise<{ content: Record<string, unknown>; sha: string | null }> {
-    // Try the static file first (works for unauthenticated viewers).
-    const res = await fetch(`${import.meta.env.BASE_URL}data/nutrition-mappings.json`);
-    if (res.ok) {
-      const content = await res.json();
-      return { content, sha: null };
-    }
-    return { content: {}, sha: null };
   }
 
   async fetchMappingsViaApi(token: string): Promise<{ content: Record<string, unknown>; sha: string }> {
