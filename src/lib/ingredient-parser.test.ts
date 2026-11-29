@@ -320,6 +320,13 @@ describe("scaleIngredientText", () => {
     expect(scaleIngredientText("2 tablespoons rice vinegar", 0.5)).toBe("1 tablespoon rice vinegar");
   });
 
+  it("parses and scales hyphenated ranges", () => {
+    const p = parseIngredient("2-3 large carrots");
+    expect(p.quantity).toBe(2);
+    expect(p.quantityMax).toBe(3);
+    expect(scaleIngredientText("2-3 large carrots", 2)).toBe("4-6 large carrots");
+  });
+
   it("scales both ends of a range", () => {
     expect(scaleIngredientText("1/4 to 1/2 teaspoon Aleppo pepper or red pepper flakes", 2))
       .toBe("1/2 to 1 teaspoon Aleppo pepper or red pepper flakes");

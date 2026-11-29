@@ -43,6 +43,9 @@ const UNICODE_FRACTIONS: Record<string, number> = {
 // number token: mixed number | fraction | unicode fraction | decimal/integer
 const NUM = String.raw`(?:\d+\s+\d+/\d+|\d+/\d+|\d*[½⅓⅔¼¾⅕⅛]|\d+(?:\.\d+)?)`;
 
+// between the two ends of a range: "1/4 to 1/2", "2-3", "2–3"
+const RANGE_SEP = String.raw`(?:\s+to\s+|\s*[-–]\s*)`;
+
 export function evalNumber(tok: string): number {
   tok = tok.trim();
   const uni = tok.match(/^(\d*)([½⅓⅔¼¾⅕⅛])$/);
@@ -132,7 +135,7 @@ export function parseIngredient(text: string): ParsedIngredient {
     unit = UNIT_SYNONYMS[attached[2].toLowerCase()];
     rest = attached[3];
   } else {
-    const q = rest.match(new RegExp(`^(${NUM})(?:\\s+to\\s+(${NUM}))?\\s+(.*)$`));
+    const q = rest.match(new RegExp(`^(${NUM})(?:${RANGE_SEP}(${NUM}))?\\s+(.*)$`));
     if (q) {
       quantity = evalNumber(q[1]);
       quantityMax = q[2] ? evalNumber(q[2]) : null;
@@ -256,7 +259,7 @@ export function scaleIngredientText(text: string, factor: number): string {
 
   let out: string;
   const attached = text.match(new RegExp(`^(\\s*)(\\d+(?:\\.\\d+)?)(${UNIT_ALT})\\b`, "i"));
-  const range = text.match(new RegExp(`^(\\s*)(${NUM})(\\s+to\\s+)(${NUM})`));
+  const range = text.match(new RegExp(`^(\\s*)(${NUM})(${RANGE_SEP})(${NUM})`));
   const plain = text.match(new RegExp(`^(\\s*)(${NUM})`));
   if (attached) {
     out = text.replace(
