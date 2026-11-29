@@ -37,14 +37,14 @@ async function loadOnce(): Promise<typeof cache> {
 export function useNutritionData(): NutritionData {
   const [, force] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(cache === null);
 
   useEffect(() => {
-    if (cache) { setLoading(false); return; }
+    if (cache) return;
     loadOnce()
-      .then(() => { setLoading(false); force((n) => n + 1); })
-      .catch((e: Error) => { setError(e.message); setLoading(false); });
+      .then(() => force((n) => n + 1))
+      .catch((e: Error) => setError(e.message));
   }, []);
+  const loading = cache === null && error === null;
 
   const setMappings = (m: Mappings, sha: string | null) => {
     if (cache) { cache.mappings = m; cache.mappingsSha = sha; }

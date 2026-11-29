@@ -16,6 +16,11 @@ export function getAllTags(recipes: RecipeFrontmatter[]): string[] {
   return Array.from(tagSet).sort();
 }
 
+function lastActivity(r: RecipeFrontmatter): string {
+  if (r.cook_log.length === 0) return r.updated;
+  return r.cook_log.reduce((latest, e) => (e.date > latest ? e.date : latest), "");
+}
+
 export function sortRecipes(
   recipes: RecipeFrontmatter[],
   sortBy: SortOption
@@ -29,11 +34,7 @@ export function sortRecipes(
     case "alpha":
       return sorted.sort((a, b) => a.title.localeCompare(b.title));
     case "recent":
-      return sorted.sort((a, b) => {
-        const aDate = a.cook_log.length ? a.cook_log[0].date : a.updated;
-        const bDate = b.cook_log.length ? b.cook_log[0].date : b.updated;
-        return bDate.localeCompare(aDate);
-      });
+      return sorted.sort((a, b) => lastActivity(b).localeCompare(lastActivity(a)));
   }
 }
 

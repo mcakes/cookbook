@@ -24,14 +24,14 @@ export default function AuthModal({ onClose }: AuthModalProps) {
           Enter GitHub Token
         </h2>
         <p className="text-sm text-muted mb-4">
-          Paste a GitHub Personal Access Token with repo scope to enable editing.
+          Paste a fine-grained GitHub token limited to this repository, with Contents read and write access, to enable editing.
         </p>
         <form onSubmit={handleSubmit}>
           <input
             type="password"
             value={tokenInput}
             onChange={(e) => setTokenInput(e.target.value)}
-            placeholder="ghp_…"
+            placeholder="github_pat_…"
             className="w-full bg-field border border-line rounded px-3 py-2 mb-4 font-mono text-sm text-ink placeholder:text-muted focus:border-accent transition-colors"
             autoFocus
           />

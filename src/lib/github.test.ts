@@ -138,3 +138,15 @@ describe("GitHubClient", () => {
     });
   });
 });
+
+describe("imageUrl", () => {
+  const client = new GitHubClient("owner", "repo");
+
+  it("points uploaded images at the repo's images folder", () => {
+    expect(client.imageUrl("soup.jpg")).toBe("https://raw.githubusercontent.com/owner/repo/main/images/soup.jpg");
+  });
+
+  it("passes through full URLs from imported recipes", () => {
+    expect(client.imageUrl("https://example.com/a.jpg")).toBe("https://example.com/a.jpg");
+  });
+});

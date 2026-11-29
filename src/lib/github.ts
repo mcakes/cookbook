@@ -149,6 +149,8 @@ export class GitHubClient {
   }
 
   imageUrl(filename: string): string {
+    // Imported recipes keep the source site's full image URL.
+    if (/^https?:\/\//.test(filename)) return filename;
     return `https://raw.githubusercontent.com/${this.owner}/${this.repo}/main/images/${filename}`;
   }
 

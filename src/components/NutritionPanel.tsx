@@ -12,7 +12,7 @@ function fmt(n: number, digits = 0): string {
   return n.toFixed(digits).replace(/\.0+$/, "");
 }
 
-export default function NutritionPanel({ rows: _rows, totals }: Props) {
+export default function NutritionPanel({ totals }: Props) {
   const { servings, baseServings } = useServings();
   const canPerServing = baseServings !== undefined && baseServings > 0;
   const [mode, setMode] = useState<"per-serving" | "per-recipe">(

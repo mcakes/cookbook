@@ -16,14 +16,14 @@ const index = files.map((file) => {
 
   const normaliseDate = (d: unknown): string => {
     if (d instanceof Date) return d.toISOString().split("T")[0];
-    return String(d);
+    return d == null ? "" : String(d);
   };
 
   return {
     title: data.title,
     slug: data.slug,
     tags: data.tags ?? [],
-    rating: data.rating,
+    rating: data.rating ?? undefined, // a blank `rating:` parses as null
     servings: data.servings,
     prep_time: data.prep_time,
     cook_time: data.cook_time,

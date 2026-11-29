@@ -65,5 +65,5 @@ describe("build-nutrition", () => {
     expect(foods[0].id).toBe("fdc:11952");
     expect(foods[0].defaultPiece).toEqual({ unit: "tomatillo", grams: 34 });
     expect(foods[0].aliases).toContain("tomatillo");
-  });
+  }, 30_000); // spawns `npx tsx`, which can be slow on a busy machine
 });

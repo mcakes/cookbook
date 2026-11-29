@@ -83,3 +83,12 @@ describe("serializeRecipe", () => {
     expect(reparsed.body).toContain("Boil pasta");
   });
 });
+
+describe("parseRecipe with incomplete frontmatter", () => {
+  it("treats a blank rating as unrated and missing dates as empty", () => {
+    const recipe = parseRecipe("---\ntitle: Bare\nslug: bare\nrating:\n---\n\nBody\n");
+    expect(recipe.rating).toBeUndefined();
+    expect(recipe.created).toBe("");
+    expect(recipe.updated).toBe("");
+  });
+});

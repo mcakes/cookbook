@@ -16,6 +16,8 @@ ingredients:
   - 1 tsp fine salt
   - 3 tbsp Marcona almonds, toasted and roughly chopped, to serve
   - Flaky salt and best finishing olive oil, to serve
+created: 2026-08-09
+updated: 2026-08-09
 ---
 
 ## Method

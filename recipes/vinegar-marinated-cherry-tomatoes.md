@@ -21,6 +21,8 @@ ingredients:
   - 1/2 English cucumber, to serve
   - 1/4 cup basil or mint leaves, torn, to serve
   - Flaky salt and best finishing olive oil, to serve
+created: 2026-08-09
+updated: 2026-08-09
 ---
 
 ## Method
