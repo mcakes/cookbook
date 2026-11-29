@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import MDEditor from "@uiw/react-md-editor";
 import { useAuth } from "../hooks/useAuth";
-import { useRecipe } from "../hooks/useRecipe";
+import { useEditableRecipe } from "../hooks/useEditableRecipe";
+import { rememberSavedRecipe } from "../lib/recipe-store";
 import { github } from "../lib/github-instance";
 import { serializeRecipe } from "../lib/markdown";
 import type { Recipe, CookLogEntry } from "../types/recipe";
@@ -30,7 +31,7 @@ export default function EditorPage() {
   const isNew = !slug;
   const navigate = useNavigate();
   const { token, authenticated } = useAuth();
-  const { recipe: existingRecipe, sha, loading } = useRecipe(slug);
+  const { recipe: existingRecipe, sha, loading, error: loadError } = useEditableRecipe(slug);
 
   const [title, setTitle] = useState("");
   const [tags, setTags] = useState<string[]>([]);
@@ -92,6 +93,10 @@ export default function EditorPage() {
     return <p className="text-muted">Loading recipe...</p>;
   }
 
+  if (!isNew && loadError) {
+    return <p className="text-danger">Error: {loadError}</p>;
+  }
+
   const handleSave = async () => {
     if (!title.trim() || !token) return;
 
@@ -124,6 +129,7 @@ export default function EditorPage() {
         currentSha ?? undefined
       );
       setCurrentSha(newSha);
+      rememberSavedRecipe(recipe);
       navigate(`/recipe/${recipeSlug}`);
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : "Save failed");

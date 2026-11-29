@@ -1,9 +1,21 @@
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
+import { Link } from "react-router-dom";
 import remarkGfm from "remark-gfm";
 
 interface MarkdownPreviewProps {
   content: string;
 }
+
+/** Recipes link to each other by filename (`other-recipe.md`), as they would on GitHub. */
+const RECIPE_LINK = /^(?:\.\/)?([\w-]+)\.md$/;
+
+const components: Components = {
+  a({ href, children }) {
+    const slug = href?.match(RECIPE_LINK)?.[1];
+    if (slug) return <Link to={`/recipe/${slug}`}>{children}</Link>;
+    return <a href={href}>{children}</a>;
+  },
+};
 
 export default function MarkdownPreview({ content }: MarkdownPreviewProps) {
   return (
@@ -17,7 +29,7 @@ export default function MarkdownPreview({ content }: MarkdownPreviewProps) {
         prose-li:text-ink
         [&_ol>li::marker]:text-accent [&_ol>li::marker]:font-display [&_ol>li::marker]:italic"
     >
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{content}</ReactMarkdown>
     </div>
   );
 }

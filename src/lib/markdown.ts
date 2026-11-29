@@ -1,3 +1,4 @@
+import "./buffer-polyfill";
 import matter from "gray-matter";
 import type { Recipe, RecipeFrontmatter } from "../types/recipe";
 

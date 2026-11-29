@@ -1,9 +1,12 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { parseRecipe } from "../src/lib/markdown";
 
 const recipesDir = path.resolve(import.meta.dirname, "../recipes");
 const outputPath = path.resolve(import.meta.dirname, "../public/recipe-index.json");
+
+const recipesOutDir = path.resolve(import.meta.dirname, "../public/recipes");
 
 const files = fs.readdirSync(recipesDir).filter((f) => f.endsWith(".md"));
 
@@ -37,5 +40,15 @@ const index = files.map((file) => {
 
 fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 fs.writeFileSync(outputPath, JSON.stringify(index, null, 2));
+
+// One static JSON file per recipe (frontmatter + body) so the site can render
+// recipes without calling the GitHub API. Regenerated from scratch each build.
+fs.rmSync(recipesOutDir, { recursive: true, force: true });
+fs.mkdirSync(recipesOutDir, { recursive: true });
+for (const file of files) {
+  const recipe = parseRecipe(fs.readFileSync(path.join(recipesDir, file), "utf-8"));
+  const slug = recipe.slug ?? path.basename(file, ".md");
+  fs.writeFileSync(path.join(recipesOutDir, `${slug}.json`), JSON.stringify(recipe));
+}
 
 console.log(`Built recipe index: ${index.length} recipes → ${outputPath}`);

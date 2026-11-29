@@ -1,37 +1,34 @@
 import { useState, useEffect } from "react";
 import type { Recipe } from "../types/recipe";
-import { github } from "../lib/github-instance";
-import { parseRecipe } from "../lib/markdown";
-import { useAuth } from "./useAuth";
+import { loadRecipe } from "../lib/recipe-store";
 
+type State =
+  | { slug: string; recipe: Recipe; error: null }
+  | { slug: string; recipe: null; error: string };
+
+/** Loads a recipe for viewing from the static site data. */
 export function useRecipe(slug: string | undefined) {
-  const [recipe, setRecipe] = useState<Recipe | null>(null);
-  const [sha, setSha] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const { token } = useAuth();
+  const [state, setState] = useState<State | null>(null);
 
   useEffect(() => {
-    if (!slug) {
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-
-    github
-      .fetchRecipeFile(slug, token)
-      .then(({ content, sha }) => {
-        setRecipe(parseRecipe(content));
-        setSha(sha);
-        setLoading(false);
+    if (!slug) return;
+    let cancelled = false;
+    loadRecipe(slug)
+      .then((recipe) => {
+        if (!cancelled) setState({ slug, recipe, error: null });
       })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
+      .catch((err: Error) => {
+        if (!cancelled) setState({ slug, recipe: null, error: err.message });
       });
-  }, [slug, token]);
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
 
-  return { recipe, sha, loading, error };
+  const current = state && state.slug === slug ? state : null;
+  return {
+    recipe: current?.recipe ?? null,
+    loading: slug !== undefined && current === null,
+    error: current?.error ?? null,
+  };
 }

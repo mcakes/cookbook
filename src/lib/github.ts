@@ -8,6 +8,15 @@ function decodeBase64Utf8(base64: string): string {
   return new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
 }
 
+function failure(action: string, status: number, detail = ""): Error {
+  if (status === 401) {
+    return new Error(
+      `Failed to ${action}: GitHub rejected the saved token (expired or revoked). Log out in the footer and enter a new one.`
+    );
+  }
+  return new Error(`Failed to ${action}: ${status}${detail ? ` ${detail}` : ""}`);
+}
+
 export class GitHubClient {
   private owner: string;
   private repo: string;
@@ -36,7 +45,7 @@ export class GitHubClient {
       `${API_BASE}/repos/${this.owner}/${this.repo}/contents/recipes/${slug}.md`,
       { headers }
     );
-    if (!res.ok) throw new Error(`Failed to fetch recipe: ${res.status}`);
+    if (!res.ok) throw failure("fetch recipe", res.status);
 
     const data = await res.json();
     const content = decodeBase64Utf8(data.content);
@@ -68,7 +77,7 @@ export class GitHubClient {
     );
     if (!res.ok) {
       const error = await res.text();
-      throw new Error(`Failed to save recipe: ${res.status} ${error}`);
+      throw failure("save recipe", res.status, error);
     }
 
     const data = await res.json();
@@ -94,7 +103,7 @@ export class GitHubClient {
         }),
       }
     );
-    if (!res.ok) throw new Error(`Failed to delete recipe: ${res.status}`);
+    if (!res.ok) throw failure("delete recipe", res.status);
   }
 
   async uploadImage(
@@ -133,7 +142,7 @@ export class GitHubClient {
         body: JSON.stringify(body),
       }
     );
-    if (!res.ok) throw new Error(`Failed to upload image: ${res.status}`);
+    if (!res.ok) throw failure("upload image", res.status);
 
     const data = await res.json();
     return data.content.sha;
@@ -158,7 +167,7 @@ export class GitHubClient {
       `${API_BASE}/repos/${this.owner}/${this.repo}/contents/public/data/nutrition-mappings.json`,
       { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.v3+json" } }
     );
-    if (!res.ok) throw new Error(`Failed to fetch mappings: ${res.status}`);
+    if (!res.ok) throw failure("fetch mappings", res.status);
     const data = await res.json();
     const decoded = decodeBase64Utf8(data.content);
     return { content: JSON.parse(decoded), sha: data.sha };
@@ -184,7 +193,7 @@ export class GitHubClient {
     );
     if (!res.ok) {
       const err = await res.text();
-      throw new Error(`Failed to save mappings: ${res.status} ${err}`);
+      throw failure("save mappings", res.status, err);
     }
     const data = await res.json();
     return data.content.sha;
