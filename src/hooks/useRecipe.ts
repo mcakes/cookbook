@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import type { Recipe } from "../types/recipe";
 import { loadRecipe } from "../lib/recipe-store";
 
@@ -25,10 +25,17 @@ export function useRecipe(slug: string | undefined) {
     };
   }, [slug]);
 
+  /** Show an updated copy straight away (e.g. after logging a cook). */
+  const replace = useCallback(
+    (recipe: Recipe) => setState({ slug: recipe.slug, recipe, error: null }),
+    []
+  );
+
   const current = state && state.slug === slug ? state : null;
   return {
     recipe: current?.recipe ?? null,
     loading: slug !== undefined && current === null,
     error: current?.error ?? null,
+    replace,
   };
 }

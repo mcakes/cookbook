@@ -5,6 +5,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useEditableRecipe } from "../hooks/useEditableRecipe";
 import { rememberSavedRecipe } from "../lib/recipe-store";
 import { downscaleImage } from "../lib/image-resize";
+import { localToday } from "../lib/dates";
 import { github } from "../lib/github-instance";
 import { serializeRecipe } from "../lib/markdown";
 import type { Recipe, CookLogEntry } from "../types/recipe";
@@ -106,7 +107,7 @@ export default function EditorPage() {
     setSaveError(null);
 
     const recipeSlug = slug ?? slugify(title);
-    const today = new Date().toISOString().split("T")[0];
+    const today = localToday();
     const recipe: Recipe = {
       title,
       slug: recipeSlug,

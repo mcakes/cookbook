@@ -49,6 +49,12 @@ uv run scripts/import_recipe.py <url>
 
 This writes `recipes/<slug>.md` with `rating`, `tags` and `cook_log` left blank. If the site blocks the download, save the page from your browser and pass `--html <file>`.
 
+## Cooking from it
+
+- **Keep screen on:** a toggle on each recipe page stops the phone sleeping mid-cook. The choice is remembered.
+- **Cooked today:** when logged in, this button on a recipe page adds a cook log entry for today (with optional notes) without opening the editor.
+- **Offline:** after one visit, the app and every recipe are stored on the device by a service worker (`public/sw.js`), so recipes open without a connection. Photos and editing still need one.
+
 ## Ingredient lines
 
 Ingredients are parsed for scaling, the shopping list and nutrition, so start each line with the quantity: `200g pasta`, `1/2 cup (120 ml) milk`, `2-3 large carrots`, `1 (14 oz / 400 g) can tomatoes`. A test checks that every line in `recipes/` parses, and a failure blocks the deploy.

@@ -14,10 +14,13 @@ import { ServingsProvider } from "../lib/servings-context";
 import NutritionPanel from "../components/NutritionPanel";
 import { useNutritionData } from "../hooks/useNutritionData";
 import { computeRecipeNutrition } from "../lib/nutrition";
+import LogCookButton from "../components/LogCookButton";
+import { useWakeLock } from "../hooks/useWakeLock";
 
 export default function RecipePage() {
   const { slug } = useParams<{ slug: string }>();
-  const { recipe, loading, error } = useRecipe(slug);
+  const { recipe, loading, error, replace } = useRecipe(slug);
+  const wakeLock = useWakeLock();
   const justSaved = (useLocation().state as { justSaved?: boolean } | null)?.justSaved === true;
   const { token, authenticated } = useAuth();
   const { foods, mappings, mappingsSha, loading: nutLoading, error: nutError, setMappings } = useNutritionData();
@@ -110,6 +113,27 @@ export default function RecipePage() {
           </Link>
         )}
       </div>
+
+      {(wakeLock.supported || token) && (
+        <div className="flex flex-wrap items-center gap-2 mb-5">
+          {wakeLock.supported && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={wakeLock.enabled}
+              onClick={wakeLock.toggle}
+              className={`rounded-full px-3 py-1.5 text-xs border transition-colors ${
+                wakeLock.enabled
+                  ? "bg-accent border-accent text-paper"
+                  : "border-line text-tag-ink hover:border-accent hover:text-accent"
+              }`}
+            >
+              {wakeLock.enabled ? "Screen stays on" : "Keep screen on"}
+            </button>
+          )}
+          {token && <LogCookButton slug={recipe.slug} token={token} onLogged={replace} />}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-5 text-[11px] uppercase tracking-[0.14em] text-muted">
         {recipe.servings && <span>Serves {recipe.servings}</span>}
