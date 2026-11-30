@@ -42,8 +42,13 @@ async function precache() {
   await warmData(cache).catch(() => {});
 }
 
-async function fetchAndCache(cache, target) {
-  const res = await fetch(target);
+// GitHub Pages lets browsers reuse files for 10 minutes without checking. Data and the
+// app shell are always revalidated instead (a cheap "not modified" when nothing changed),
+// so a new deploy shows up on the next load. Hashed assets never change and skip this.
+const REVALIDATE = { cache: "no-cache" };
+
+async function fetchAndCache(cache, target, options = REVALIDATE) {
+  const res = await fetch(target, options);
   if (res.ok) await cache.put(target, res.clone());
   return res;
 }
@@ -75,7 +80,7 @@ async function warmRecipes(cache, index) {
 
 async function networkFirst(cache, target) {
   try {
-    const res = await fetch(target);
+    const res = await fetch(target, REVALIDATE);
     if (res.ok) await cache.put(target, res.clone());
     return res;
   } catch (err) {
@@ -86,7 +91,7 @@ async function networkFirst(cache, target) {
 }
 
 async function cacheFirst(cache, request) {
-  return (await lookup(cache, request)) ?? fetchAndCache(cache, request.url);
+  return (await lookup(cache, request)) ?? fetchAndCache(cache, request.url, {});
 }
 
 self.addEventListener("fetch", (event) => {
